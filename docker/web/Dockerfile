@@ -1,4 +1,4 @@
-FROM node:22.23.5-slim AS base
+FROM node:26.13.1-slim AS base
 ENV NODE_ENV=production
 ENV PNPM_HOME="/pnpm"
 ENV PATH="$PNPM_HOME:$PATH"
@@ -10,7 +10,7 @@ RUN npm install -g corepack@latest && corepack enable
 ######################
 FROM base AS deps
 WORKDIR /app
-COPY web/package.json web/pnpm-lock.yaml ./
+COPY web/package.json web/pnpm-lock.yaml web/pnpm-workspace.yaml ./
 RUN --mount=type=cache,id=pnpm,target=/pnpm/store pnpm install --frozen-lockfile
 
 

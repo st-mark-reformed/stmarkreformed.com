@@ -27,4 +27,4 @@ cd ${AUTH_DIR} && pnpm install && npx @tailwindcss/cli -i ./assets/style.css -o 
 #    --name auth_provision \
 #    --mount type=bind,source="${AUTH_DIR}",target=/app \
 #    -w /app \
-#    node:22 bash -c "npm install -g corepack@latest && corepack enable && pnpm install && npx @tailwindcss/cli -i ./assets/style.css -o ./public/assets/style.css";
+#    node:26 bash -c "npm install -g corepack@latest && corepack enable && pnpm install && npx @tailwindcss/cli -i ./assets/style.css -o ./public/assets/style.css";

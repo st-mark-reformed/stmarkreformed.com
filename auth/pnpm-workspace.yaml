@@ -1,0 +1,4 @@
+trustLockfile: true
+
+allowBuilds:
+  '@parcel/watcher': false
