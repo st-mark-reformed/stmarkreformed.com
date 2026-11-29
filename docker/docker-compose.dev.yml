@@ -218,6 +218,7 @@ services:
       - MH_API_BIND_ADDR=0.0.0.0:49194
       - MH_UI_BIND_ADDR=0.0.0.0:49194
     networks:
+      traefik:
       default:
         aliases:
           - smrc-mailhog
