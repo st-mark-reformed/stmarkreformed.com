@@ -24,15 +24,15 @@ readonly class FilesSync
     ) {
         $this->mappings = [
             new FilesDirectoryMapping(
-                sourceSubPath: 'files',
+                sourceSubPath: 'files/files',
                 localDestRelativeToProjectRoot: 'shared-files/files',
             ),
             new FilesDirectoryMapping(
-                sourceSubPath: 'filesAboveWebroot',
+                sourceSubPath: 'files/filesAboveWebroot',
                 localDestRelativeToProjectRoot: 'shared-files/filesAboveWebroot',
             ),
             new FilesDirectoryMapping(
-                sourceSubPath: 'uploads',
+                sourceSubPath: 'files/uploads',
                 localDestRelativeToProjectRoot: 'shared-files/uploads',
             ),
             // Only the galleries sub-tree exists in the prod backup
@@ -40,7 +40,7 @@ readonly class FilesSync
             // so we sync that sub-tree directly to avoid `--delete`
             // wiping the tracked static assets in `web/public/images/`.
             new FilesDirectoryMapping(
-                sourceSubPath: 'images/galleries',
+                sourceSubPath: 'files/images/galleries',
                 localDestRelativeToProjectRoot: 'web/public/images/galleries',
             ),
         ];

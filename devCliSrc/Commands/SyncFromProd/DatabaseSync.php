@@ -9,11 +9,14 @@ use Cli\StreamCommand;
 use RuntimeException;
 use Symfony\Component\Console\Output\ConsoleOutputInterface;
 
+use function basename;
 use function escapeshellarg;
 use function file_exists;
 use function implode;
 use function is_dir;
 use function mkdir;
+use function strlen;
+use function substr;
 use function unlink;
 
 readonly class DatabaseSync
@@ -33,14 +36,14 @@ readonly class DatabaseSync
     ) {
         $this->mappings = [
             new DatabaseDumpMapping(
-                sourceFile: 'smrc_api.sql',
+                sourceFile: 'databases/smrc_api.sql.gz',
                 targetDatabase: 'smrc_api',
                 appContainer: 'stmark-api',
                 userEnvVar: 'SMRC_API_DB_USER',
                 passwordEnvVar: 'SMRC_API_DB_PASSWORD',
             ),
             new DatabaseDumpMapping(
-                sourceFile: 'smrc_auth.sql',
+                sourceFile: 'databases/smrc_auth.sql.gz',
                 targetDatabase: 'smrc_auth',
                 appContainer: 'stmark-auth',
                 userEnvVar: 'SMRC_AUTH_DB_USER',
@@ -82,21 +85,31 @@ readonly class DatabaseSync
             . '…</>',
         );
 
-        $localDumpPath = $stagingPath . '/' . $mapping->sourceFile;
+        $localGzipPath = $stagingPath . '/' . basename($mapping->sourceFile);
+        $localDumpPath = substr($localGzipPath, 0, -strlen('.gz'));
 
-        if (file_exists($localDumpPath)) {
-            unlink($localDumpPath);
+        foreach ([$localGzipPath, $localDumpPath] as $stalePath) {
+            if (! file_exists($stalePath)) {
+                continue;
+            }
+
+            unlink($stalePath);
         }
 
         $this->streamCommand->stream([
             'scp',
             $backup->sourceFor($mapping->sourceFile),
-            $localDumpPath,
+            $localGzipPath,
         ]);
+
+        // Decompress as its own step, rather than piping into the import,
+        // so a corrupt dump stops the sync instead of importing part of it
+        $this->streamCommand->stream(['gunzip', $localGzipPath]);
 
         if (! file_exists($localDumpPath)) {
             throw new RuntimeException(
-                'Dump file was not downloaded to ' . $localDumpPath,
+                'Dump file was not downloaded and decompressed to '
+                . $localDumpPath,
             );
         }
 
