@@ -31,7 +31,7 @@ export default async function MessagesListingPage (
         : await FindAllMessagesByPage(pageNum);
 
     if (hasAnyParams && !pageData) {
-        return <>TODOD</>;
+        throw new Error('The messages search request failed');
     }
 
     if (pageData === null) {
@@ -83,6 +83,11 @@ export default async function MessagesListingPage (
             topOfBodyContent={topOfBodyContent}
             bottomOfBodyContent={<div className="px-8 pb-4">{pagination}</div>}
         >
+            {totalEntries < 1 && (
+                <p className="max-w-3xl mx-auto px-8 py-14 text-center text-lg text-gray-600 dark:text-gray-300">
+                    No messages matched your search. Try different search terms or filters.
+                </p>
+            )}
             {pageData.entries.map((entry, i) => (
                 <EntryDisplay
                     key={`${entry.slug}-${entry.postDate}`}
